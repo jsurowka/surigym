@@ -27,6 +27,12 @@ calendarButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
         const date = btn.dataset.date;
         if (!date) return;
+        const copyFromId = btn.dataset.copyFrom;
+        if (copyFromId) {
+            window.location.href = `copy_workout.php?source_id=${encodeURIComponent(copyFromId)}&target_date=${encodeURIComponent(date)}`;
+            return;
+        }
+
         const workoutId = btn.dataset.workoutId;
         if (workoutId) {
             window.location.href = `edit_workout.php?id=${encodeURIComponent(workoutId)}`;

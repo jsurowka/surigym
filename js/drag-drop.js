@@ -6,6 +6,9 @@ const workoutForm = document.querySelector('#workout-form');
 const workoutPayloadInput = document.querySelector('#workout-payload');
 const exerciseSearchInput = document.querySelector('#exercise-search');
 const exerciseCategorySelect = document.querySelector('#exercise-category');
+const existingWorkoutSelect = document.querySelector('#existing-workout');
+const copyExistingWorkoutBtn = document.querySelector('#copy-existing-workout');
+const workoutDateInput = document.querySelector('#workout-date');
 
 let dragItem = null;
 let planItems = [];
@@ -168,6 +171,15 @@ if (exerciseSearchInput && exerciseList) {
 
 if (exerciseCategorySelect && exerciseList) {
     exerciseCategorySelect.addEventListener('change', applyExerciseFilters);
+}
+
+if (existingWorkoutSelect && copyExistingWorkoutBtn && workoutDateInput) {
+    copyExistingWorkoutBtn.addEventListener('click', () => {
+        const workoutId = existingWorkoutSelect.value;
+        const targetDate = workoutDateInput.value;
+        if (!workoutId || !targetDate) return;
+        window.location.href = `copy_workout.php?source_id=${encodeURIComponent(workoutId)}&target_date=${encodeURIComponent(targetDate)}`;
+    });
 }
 
 renderPlan();

@@ -23,6 +23,10 @@ if (!empty($_GET['date'])) {
     }
 }
 
+$wStmt = $pdo->prepare('SELECT id, name, date FROM workouts WHERE user_id = :uid ORDER BY date DESC');
+$wStmt->execute(['uid' => $userId]);
+$existingWorkouts = $wStmt->fetchAll();
+
 $csrfToken = generate_csrf_token();
 ?><!DOCTYPE html>
 <html lang="pl">
@@ -104,6 +108,23 @@ $csrfToken = generate_csrf_token();
                     <div class="card-inner">
                         <h2 class="section-title" style="font-size:1.1rem;">Twój plan treningowy</h2>
                         <p class="section-subtitle">Przeciągnij ćwiczenia tutaj. Możesz zmieniać kolejność i parametry.</p>
+
+                        <?php if ($existingWorkouts): ?>
+                            <div class="grid mt-2" style="grid-template-columns: minmax(0,1.6fr) auto; gap:0.6rem; align-items:flex-end;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="existing-workout">Skopiuj istniejący plan</label>
+                                    <select id="existing-workout" class="form-input">
+                                        <option value="">Wybierz plan do skopiowania...</option>
+                                        <?php foreach ($existingWorkouts as $w): ?>
+                                            <option value="<?php echo (int) $w['id']; ?>">
+                                                <?php echo e($w['name']); ?> (<?php echo e($w['date']); ?>)
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <button type="button" id="copy-existing-workout" class="btn btn-ghost">Kopiuj na tę datę</button>
+                            </div>
+                        <?php endif; ?>
 
                         <div id="plan-dropzone" style="min-height:220px; border-radius:12px; border:1px dashed rgba(255,255,255,0.2); display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; padding:1rem; text-align:left; color:var(--text-secondary); gap:0.7rem;">
                             Przeciągnij ćwiczenia tutaj

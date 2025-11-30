@@ -18,6 +18,8 @@ $firstDayOfMonth = new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month))
 $daysInMonth = (int) $firstDayOfMonth->format('t');
 $startWeekday = (int) $firstDayOfMonth->format('N'); // 1 (Mon) - 7 (Sun)
 
+$copyFromId = isset($_GET['copy_from']) ? (int) $_GET['copy_from'] : 0;
+
 $stmt = $pdo->prepare('SELECT id, date, name, time FROM workouts WHERE user_id = :uid AND date BETWEEN :from AND :to');
 $stmt->execute([
     'uid'  => $userId,
@@ -91,6 +93,12 @@ if ($nextMonth === 13) {
                         <a href="?month=<?php echo $nextMonth; ?>&year=<?php echo $nextYear; ?>" class="btn btn-ghost">Następny →</a>
                     </div>
 
+                    <?php if ($copyFromId): ?>
+                        <p class="footer-text mb-2" style="font-size:0.8rem;">
+                            Tryb kopiowania: wybierz dzień docelowy, aby skopiować wybrany trening.
+                        </p>
+                    <?php endif; ?>
+
                     <div class="grid" style="grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; font-size: 0.8rem;">
                         <?php
                         $daysNames = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
@@ -105,25 +113,51 @@ if ($nextMonth === 13) {
                         <?php for ($day = 1; $day <= $daysInMonth; $day++):
                             $hasWorkout = !empty($workoutsByDay[$day]);
                             $workoutId = $hasWorkout ? (int) $workoutsByDay[$day][0]['id'] : null;
+                            $dateStr = sprintf('%04d-%02d-%02d', $year, $month, $day);
                             ?>
-                            <button
-                                class="card"
-                                style="padding: 0.4rem 0.3rem; border-radius: 10px; background: rgba(18,18,18,0.95); text-align: left; border: 1px solid rgba(255,255,255,0.06);"
-                                data-date="<?php echo sprintf('%04d-%02d-%02d', $year, $month, $day); ?>"
-                                <?php if ($workoutId): ?>data-workout-id="<?php echo $workoutId; ?>"<?php endif; ?>
-                            >
-                                <div style="display:flex; align-items:center; justify-content:space-between;">
-                                    <span style="font-size:0.9rem;"><?php echo $day; ?></span>
-                                    <?php if ($hasWorkout): ?>
-                                        <span style="width:8px; height:8px; border-radius:999px; background: var(--primary-color);"></span>
-                                    <?php endif; ?>
-                                </div>
-                                <?php if ($hasWorkout): ?>
-                                    <div class="footer-text" style="margin-top:0.2rem; font-size:0.7rem;">
-                                        <?php echo e($workoutsByDay[$day][0]['name']); ?>
+
+                            <?php if ($copyFromId): ?>
+                                <!-- Tryb kopiowania: kliknięcie dnia tworzy kopię treningu -->
+                                <a
+                                    href="copy_workout.php?source_id=<?php echo $copyFromId; ?>&target_date=<?php echo $dateStr; ?>"
+                                    class="card"
+                                    style="display:block; padding: 0.4rem 0.3rem; border-radius: 10px; background: rgba(18,18,18,0.95); text-align: left; border: 1px solid rgba(255,255,255,0.06);"
+                                >
+                                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                                        <span style="font-size:0.9rem;">&nbsp;<?php echo $day; ?></span>
+                                        <?php if ($hasWorkout): ?>
+                                            <span style="width:8px; height:8px; border-radius:999px; background: var(--primary-color);"></span>
+                                        <?php endif; ?>
                                     </div>
-                                <?php endif; ?>
-                            </button>
+                                    <?php if ($hasWorkout): ?>
+                                        <div class="footer-text" style="margin-top:0.2rem; font-size:0.7rem;">
+                                            <?php echo e($workoutsByDay[$day][0]['name']); ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </a>
+                            <?php else: ?>
+                                <button
+                                    class="card"
+                                    style="padding: 0.4rem 0.3rem; border-radius: 10px; background: rgba(18,18,18,0.95); text-align: left; border: 1px solid rgba(255,255,255,0.06);"
+                                    data-date="<?php echo $dateStr; ?>"
+                                    <?php if ($workoutId): ?>data-workout-id="<?php echo $workoutId; ?>"<?php endif; ?>
+                                >
+                                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                                        <span style="font-size:0.9rem;"><?php echo $day; ?></span>
+                                        <?php if ($hasWorkout): ?>
+                                            <span style="width:8px; height:8px; border-radius:999px; background: var(--primary-color);"></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if ($hasWorkout): ?>
+                                        <div class="footer-text" style="margin-top:0.2rem; font-size:0.7rem;">
+                                            <?php echo e($workoutsByDay[$day][0]['name']); ?>
+                                        </div>
+                                        <div class="footer-text" style="margin-top:0.1rem; font-size:0.7rem;">
+                                            <a href="?month=<?php echo $month; ?>&year=<?php echo $year; ?>&copy_from=<?php echo $workoutId; ?>" class="text-accent">Kopiuj</a>
+                                        </div>
+                                    <?php endif; ?>
+                                </button>
+                            <?php endif; ?>
                         <?php endfor; ?>
                     </div>
                 </div>
